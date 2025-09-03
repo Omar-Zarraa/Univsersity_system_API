@@ -29,17 +29,29 @@ func InitDB() {
 func createTables() {
 	createSubjectsTable := `
 	CREATE TABLE IF NOT EXISTS subjects (
-		id INTEGER PRIMARY KEY,
+		id INTEGER PRIMARY KEY UNIQUE,
 		name TEXT NOT NULL UNIQUE,
 		acronym TEXT NOT NULL,
-		prerequisite INTEGER,
-		credit INTEGER NOT NULL,
-		FOREIGN KEY(prerequisite) REFERENCES subjects(id)
+		credit INTEGER NOT NULL
 	)
 	`
 
 	_, err := DB.Exec(createSubjectsTable)
 	if err != nil {
 		panic("Could not create subjects table")
+	}
+
+	createPrerequisitesTable := `
+	CREATE TABLE IF NOT EXISTS prereqs (
+		subjectID INTEGER NOT NULL,
+		prereqID INTEGER NOT NULL,
+		FOREIGN KEY(subjectID) REFERENCES subjects(id),
+		FOREIGN KEY(prereqID) REFERENCES subjects(id)
+	)
+	`
+
+	_, err = DB.Exec(createPrerequisitesTable)
+	if err != nil {
+		panic("Could not create prerequisites table")
 	}
 }

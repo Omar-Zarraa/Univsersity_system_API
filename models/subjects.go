@@ -1,36 +1,62 @@
 package models
 
-import "github.com/Omar-Zarraa/Uni_enrollment_API/db"
+import (
+	"github.com/Omar-Zarraa/Uni_enrollment_API/db"
+)
 
 type Subject struct {
-	Id           int64  `binding:"required"`
-	Name         string `binding:"required"`
-	Acronym      string `binding:"required"`
-	Prerequisite string
-	Credit       int64 `binding:"required"`
+	Id            int64  `binding:"required"`
+	Name          string `binding:"required"`
+	Acronym       string `binding:"required"`
+	Prerequisites []int64
+	Credit        int64 `binding:"required"`
+}
+
+type Prereq struct {
+	SubjectID int64 `binding:"required"`
+	PrereqID  int64 `binding:"required"`
 }
 
 func GetSubjects() ([]Subject, error) {
-	query := "SELECT * FROM Subjects"
+	subjectsQuery := "SELECT * FROM Subjects"
+	prereqsQuery := "SELECT * FROM prereqs WHERE subjectID = ?"
 
-	rows, err := db.DB.Query(query)
+	pQuery, err := db.DB.Prepare(prereqsQuery)
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+
+	rowsS, err := db.DB.Query(subjectsQuery)
+	if err != nil {
+		return nil, err
+	}
+	defer rowsS.Close()
 
 	var subjects = []Subject{}
 
-	for rows.Next() {
+	for rowsS.Next() {
 		var subject Subject
-		err := rows.Scan(&subject.Id, &subject.Name, &subject.Acronym, &subject.Prerequisite, &subject.Credit)
+		err := rowsS.Scan(&subject.Id, &subject.Name, &subject.Acronym, &subject.Credit)
 		if err != nil {
 			return nil, err
+		}
+		rowsP, err := pQuery.Query(subject.Id)
+		if err != nil {
+			return nil, err
+		}
+		for rowsP.Next() {
+			var prereq Prereq
+			err = rowsP.Scan(&prereq.SubjectID, &prereq.PrereqID)
+			if err != nil {
+				return nil, err
+			}
+
+			subject.Prerequisites = append(subject.Prerequisites, prereq.PrereqID)
 		}
 		subjects = append(subjects, subject)
 	}
 
-	if err = rows.Err(); err != nil {
+	if err = rowsS.Err(); err != nil {
 		return nil, err
 	}
 
@@ -38,18 +64,34 @@ func GetSubjects() ([]Subject, error) {
 }
 
 func (s *Subject) AddSubject() error {
-	insertQuery := `INSERT INTO subjects (id, name,acronym,prerequisite,credit)
-	VALUES (?,?,?,?,?)`
+	subjectsQuery := `INSERT INTO subjects (id, name,acronym,credit)
+	VALUES (?,?,?,?)`
+	prereqsQuery := `INSERT INTO prereqs (subjectID,prereqID) VALUES (?,?)`
 
-	pQuery, err := db.DB.Prepare(insertQuery)
+	pQuery, err := db.DB.Prepare(prereqsQuery)
 	if err != nil {
 		return err
 	}
 	defer pQuery.Close()
 
-	result, err := pQuery.Exec(s.Id, s.Name, s.Acronym, s.Prerequisite, s.Credit)
+	sQuery, err := db.DB.Prepare(subjectsQuery)
 	if err != nil {
 		return err
+	}
+	defer sQuery.Close()
+
+	result, err := sQuery.Exec(s.Id, s.Name, s.Acronym, s.Credit)
+	if err != nil {
+		return err
+	}
+
+	if s.Prerequisites != nil {
+		for _, id := range s.Prerequisites {
+			_, err = pQuery.Exec(s.Id, id)
+			if err != nil {
+				return err
+			}
+		}
 	}
 
 	_, err = result.LastInsertId()
