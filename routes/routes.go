@@ -5,4 +5,6 @@ import "github.com/gin-gonic/gin"
 func RegisterRoutes(server *gin.Engine) {
 	server.GET("/subjects", getSubjects)
 	server.POST("/subjects", addSubject)
+	server.GET("/students", getStudnts)
+	server.POST("/students", addStudent)
 }

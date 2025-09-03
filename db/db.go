@@ -54,4 +54,22 @@ func createTables() {
 	if err != nil {
 		panic("Could not create prerequisites table")
 	}
+
+	createStudentsTable := `
+	CREATE TABLE IF NOT EXISTS students (
+		id INTEGER PRIMARY KEY,
+		fname TEXT NOT NULL,
+		mname TEXT,
+		lname TEXT NOT NULL,
+		cumgpa FLOAT,
+		semgpa FLOAT,
+		credits INTEGER NOT NULL,
+		password TEXT NOT NULL
+	)
+	`
+
+	_, err = DB.Exec(createStudentsTable)
+	if err != nil {
+		panic("Could not create prerequisites table")
+	}
 }
