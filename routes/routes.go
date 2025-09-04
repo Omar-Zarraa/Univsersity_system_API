@@ -7,4 +7,6 @@ func RegisterRoutes(server *gin.Engine) {
 	server.POST("/subjects", addSubject)
 	server.GET("/students", getStudnts)
 	server.POST("/students", addStudent)
+	server.GET("/students/:id", getStudentByID)
+	server.PUT("/students/:id", updateStudent)
 }

@@ -2,6 +2,7 @@ package routes
 
 import (
 	"net/http"
+	"strconv"
 
 	"github.com/Omar-Zarraa/Uni_enrollment_API/models"
 	"github.com/gin-gonic/gin"
@@ -33,4 +34,58 @@ func addStudent(con *gin.Context) {
 	}
 
 	con.JSON(http.StatusOK, gin.H{"message": "Student added", "student": student})
+}
+
+func getStudentByID(con *gin.Context) {
+	studentID, err := strconv.ParseInt(con.Param("id"), 10, 64)
+	if err != nil {
+		con.JSON(http.StatusBadRequest, gin.H{"message": "Invalid ID format"})
+		return
+	}
+
+	student, err := models.GetStudentByID(studentID)
+	if err != nil {
+		con.JSON(http.StatusInternalServerError, gin.H{"message": "Could not find student"})
+		return
+	}
+
+	con.JSON(http.StatusOK, student)
+}
+
+func updateStudent(con *gin.Context) {
+	studentID, err := strconv.ParseInt(con.Param("id"), 10, 64)
+	if err != nil {
+		con.JSON(http.StatusBadRequest, gin.H{"message": "Invalid ID format"})
+		return
+	}
+
+	_, err = models.GetStudentByID(studentID)
+	if err != nil {
+		con.JSON(http.StatusInternalServerError, gin.H{"message": "Could not find student"})
+		return
+	}
+
+	var updatedInfo models.UpdateStudent
+
+	err = con.ShouldBindJSON(&updatedInfo)
+	if err != nil {
+		con.JSON(http.StatusBadRequest, gin.H{"message": "Could not parse data"})
+		return
+	}
+
+	var updatedStudent = models.Student{
+		CumGPA:       updatedInfo.CumGPA,
+		SemGPA:       updatedInfo.SemGPA,
+		Credits:      updatedInfo.Credits,
+		CoursesTaken: updatedInfo.CoursesTaken,
+	}
+
+	updatedStudent.Id = studentID
+	err = updatedStudent.UpdateStudent()
+	if err != nil {
+		con.JSON(http.StatusInternalServerError, gin.H{"message": "Could not update student"})
+		return
+	}
+
+	con.JSON(http.StatusOK, gin.H{"messgae": "Student updated", "Student": updatedStudent})
 }

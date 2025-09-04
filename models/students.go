@@ -1,6 +1,8 @@
 package models
 
 import (
+	"fmt"
+
 	"github.com/Omar-Zarraa/Uni_enrollment_API/db"
 )
 
@@ -21,9 +23,16 @@ type CourseTaken struct {
 	CourseID  int64 `binding:"required"`
 }
 
+type UpdateStudent struct {
+	CumGPA       float64 `binding:"required"`
+	SemGPA       float64 `binding:"required"`
+	Credits      int64   `binding:"required"`
+	CoursesTaken []int64 `binding:"required"`
+}
+
 func GetStudents() ([]Student, error) {
 	studentsQuery := "SELECT * FROM students"
-	coursesQuery := "SELECT * FROM coursestaken WHERE studentID = ?"
+	coursesQuery := "SELECT courseID FROM coursestaken WHERE studentID = ?"
 
 	cQuery, err := db.DB.Prepare(coursesQuery)
 	if err != nil {
@@ -53,7 +62,7 @@ func GetStudents() ([]Student, error) {
 
 		for rowsC.Next() {
 			var courseTaken CourseTaken
-			err = rowsC.Scan(&courseTaken.StudentID, &courseTaken.CourseID)
+			err = rowsC.Scan(&courseTaken.CourseID)
 			if err != nil {
 				return nil, err
 			}
@@ -103,4 +112,80 @@ func (st *Student) AddStudent() error {
 
 	_, err = result.LastInsertId()
 	return err
+}
+
+func GetStudentByID(id int64) (*Student, error) {
+	studentQuery := "SELECT * FROM students WHERE id = ?"
+	coursesQuery := "SELECT courseID FROM coursestaken WHERE studentID = ?"
+
+	pQuery, err := db.DB.Prepare(coursesQuery)
+	if err != nil {
+
+		return nil, err
+	}
+
+	row := db.DB.QueryRow(studentQuery, id)
+	var student Student
+	err = row.Scan(&student.Id, &student.Fname, &student.Mname, &student.Lname, &student.CumGPA, &student.SemGPA, &student.Credits, &student.Password)
+	if err != nil {
+		return nil, err
+	}
+
+	rows, err := pQuery.Query(student.Id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	if rows != nil {
+		for rows.Next() {
+			var courseTaken CourseTaken
+			err = rows.Scan(&courseTaken.CourseID)
+			if err != nil {
+				fmt.Println("Hello")
+				return nil, err
+			}
+			student.CoursesTaken = append(student.CoursesTaken, courseTaken.CourseID)
+		}
+	}
+
+	return &student, nil
+}
+
+func (st Student) UpdateStudent() error {
+	updateQuery := `
+	UPDATE students 
+	SET cumgpa = ?, semgpa = ?, credits = ?
+	WHERE id = ?
+	`
+	insertQuery := "INSERT INTO coursestaken (studentID,courseID) VALUES (?,?)"
+
+	uQuery, err := db.DB.Prepare(updateQuery)
+	if err != nil {
+		return err
+	}
+	defer uQuery.Close()
+
+	iQuery, err := db.DB.Prepare(insertQuery)
+	if err != nil {
+		return nil
+	}
+	defer iQuery.Close()
+
+	_, err = uQuery.Exec(st.CumGPA, st.SemGPA, st.Credits, st.Id)
+	if err != nil {
+		return err
+	}
+
+	if st.CoursesTaken != nil {
+		for _, id := range st.CoursesTaken {
+			_, err = iQuery.Exec(st.Id, id)
+			if err != nil {
+				return err
+			}
+		}
+	}
+
+	return nil
+
 }

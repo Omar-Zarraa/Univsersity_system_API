@@ -77,6 +77,7 @@ func createTables() {
 	CREATE TABLE IF NOT EXISTS coursestaken (
 		studentID INTEGER NOT NULL,
 		courseID INTEGER NOT NULL,
+		PRIMARY KEY(studentID,courseID),
 		FOREIGN KEY(studentID) REFERENCES students(id),
 		FOREIGN KEY(courseID) REFERENCES subjects(id)
 	)
