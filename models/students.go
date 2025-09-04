@@ -1,9 +1,10 @@
 package models
 
 import (
-	"fmt"
+	"errors"
 
 	"github.com/Omar-Zarraa/Uni_enrollment_API/db"
+	"github.com/Omar-Zarraa/Uni_enrollment_API/utils"
 )
 
 type Student struct {
@@ -28,6 +29,11 @@ type UpdateStudent struct {
 	SemGPA       float64 `binding:"required"`
 	Credits      int64   `binding:"required"`
 	CoursesTaken []int64 `binding:"required"`
+}
+
+type User struct {
+	StudentID int64  `binding:"required"`
+	Password  string `binding:"required"`
 }
 
 func GetStudents() ([]Student, error) {
@@ -96,7 +102,12 @@ func (st *Student) AddStudent() error {
 	}
 	defer sQuery.Close()
 
-	result, err := sQuery.Exec(st.Id, st.Fname, st.Mname, st.Lname, st.CumGPA, st.SemGPA, st.Credits, st.Password)
+	hashedPassword, err := utils.HashPassword(st.Password)
+	if err != nil {
+		return err
+	}
+
+	result, err := sQuery.Exec(st.Id, st.Fname, st.Mname, st.Lname, st.CumGPA, st.SemGPA, st.Credits, hashedPassword)
 	if err != nil {
 		return err
 	}
@@ -142,7 +153,6 @@ func GetStudentByID(id int64) (*Student, error) {
 			var courseTaken CourseTaken
 			err = rows.Scan(&courseTaken.CourseID)
 			if err != nil {
-				fmt.Println("Hello")
 				return nil, err
 			}
 			student.CoursesTaken = append(student.CoursesTaken, courseTaken.CourseID)
@@ -188,4 +198,21 @@ func (st Student) UpdateStudent() error {
 
 	return nil
 
+}
+
+func (st *User) ValidateStudent() error {
+	query := "SELECT password FROM students WHERE id =?"
+	row := db.DB.QueryRow(query, st.StudentID)
+
+	var retrievedPass string
+	err := row.Scan(&retrievedPass)
+	if err != nil {
+		return errors.New("Invalid credentials")
+	}
+
+	if !utils.CheckPasswordHash(st.Password, retrievedPass) {
+		return errors.New("Invalid credentials")
+	}
+
+	return nil
 }

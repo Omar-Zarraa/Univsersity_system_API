@@ -45,6 +45,7 @@ func createTables() {
 	CREATE TABLE IF NOT EXISTS prereqs (
 		subjectID INTEGER NOT NULL,
 		prereqID INTEGER NOT NULL,
+		PRIMARY KEY(subjectID,prereqID),
 		FOREIGN KEY(subjectID) REFERENCES subjects(id),
 		FOREIGN KEY(prereqID) REFERENCES subjects(id)
 	)
@@ -73,7 +74,7 @@ func createTables() {
 		panic("Could not create students table")
 	}
 
-	createCoursesTakenTable:=`
+	createCoursesTakenTable := `
 	CREATE TABLE IF NOT EXISTS coursestaken (
 		studentID INTEGER NOT NULL,
 		courseID INTEGER NOT NULL,

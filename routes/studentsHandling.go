@@ -5,6 +5,7 @@ import (
 	"strconv"
 
 	"github.com/Omar-Zarraa/Uni_enrollment_API/models"
+	"github.com/Omar-Zarraa/Uni_enrollment_API/utils"
 	"github.com/gin-gonic/gin"
 )
 
@@ -88,4 +89,28 @@ func updateStudent(con *gin.Context) {
 	}
 
 	con.JSON(http.StatusOK, gin.H{"messgae": "Student updated", "Student": updatedStudent})
+}
+
+func login(con *gin.Context) {
+	var student models.User
+
+	err := con.ShouldBindJSON(&student)
+	if err != nil {
+		con.JSON(http.StatusBadRequest, gin.H{"message": "Could not parse data"})
+		return
+	}
+
+	err = student.ValidateStudent()
+	if err != nil {
+		con.JSON(http.StatusUnauthorized, gin.H{"message": err.Error()})
+		return
+	}
+
+	token, err := utils.GenerateAuthToken(student.StudentID)
+	if err != nil {
+		con.JSON(http.StatusInternalServerError, gin.H{"message": "Could not authenticate user"})
+		return
+	}
+
+	con.JSON(http.StatusOK, gin.H{"message": "Login successful", "token": token})
 }
