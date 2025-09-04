@@ -70,6 +70,20 @@ func createTables() {
 
 	_, err = DB.Exec(createStudentsTable)
 	if err != nil {
-		panic("Could not create prerequisites table")
+		panic("Could not create students table")
+	}
+
+	createCoursesTakenTable:=`
+	CREATE TABLE IF NOT EXISTS coursestaken (
+		studentID INTEGER NOT NULL,
+		courseID INTEGER NOT NULL,
+		FOREIGN KEY(studentID) REFERENCES students(id),
+		FOREIGN KEY(courseID) REFERENCES subjects(id)
+	)
+	`
+
+	_, err = DB.Exec(createCoursesTakenTable)
+	if err != nil {
+		panic("Could not create courses taken table")
 	}
 }

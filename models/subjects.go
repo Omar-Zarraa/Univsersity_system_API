@@ -44,6 +44,8 @@ func GetSubjects() ([]Subject, error) {
 		if err != nil {
 			return nil, err
 		}
+		defer rowsP.Close()
+
 		for rowsP.Next() {
 			var prereq Prereq
 			err = rowsP.Scan(&prereq.SubjectID, &prereq.PrereqID)
