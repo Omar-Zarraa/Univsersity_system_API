@@ -1,14 +1,21 @@
 package routes
 
-import "github.com/gin-gonic/gin"
+import (
+	"github.com/Omar-Zarraa/Uni_enrollment_API/middlewares"
+	"github.com/gin-gonic/gin"
+)
 
 func RegisterRoutes(server *gin.Engine) {
-	server.GET("/subjects", getSubjects)
-	server.POST("/subjects", addSubject)
-	server.GET("/students", getStudnts)
-	server.POST("/students", addStudent)
-	server.GET("/students/:id", getStudentByID)
-	server.PUT("/students/:id", updateStudent)
+	admin := server.Group("/admin")
+	admin.Use(middlewares.AuthenticateAdmin)
+	admin.GET("/subjects", getSubjects)
+	admin.POST("/subjects", addSubject)
+	admin.GET("/students", getStudnts)
+	admin.POST("/students", addStudent)
+	admin.GET("/students/:id", getStudentByID)
+	admin.PUT("/students/:id", updateStudent)
 
-	server.POST("/students/login", login)
+	server.POST("/students/login", studentLogin)
+	server.POST("/admin", addAdmin)
+	server.POST("/admin/login", adminLogin)
 }

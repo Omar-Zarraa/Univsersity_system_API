@@ -19,6 +19,11 @@ func InitDB() {
 		panic(err)
 	}
 
+	_, err = DB.Exec("PRAGMA foreign_keys = ON")
+	if err != nil {
+		panic("Failed to enable foreign key constraints")
+	}
+
 	DB.SetMaxOpenConns(10)
 	DB.SetMaxIdleConns(5)
 
@@ -85,6 +90,18 @@ func createTables() {
 	`
 
 	_, err = DB.Exec(createCoursesTakenTable)
+	if err != nil {
+		panic("Could not create courses taken table")
+	}
+
+	createAdminsTable := `
+	CREATE TABLE IF NOT EXISTS admins(
+		id INTEGER PRIMARY KEY,
+		password TEXT NOT NULL
+	)
+	`
+
+	_, err = DB.Exec(createAdminsTable)
 	if err != nil {
 		panic("Could not create courses taken table")
 	}

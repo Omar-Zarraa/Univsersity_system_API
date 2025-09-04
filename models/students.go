@@ -2,6 +2,7 @@ package models
 
 import (
 	"errors"
+	"fmt"
 
 	"github.com/Omar-Zarraa/Uni_enrollment_API/db"
 	"github.com/Omar-Zarraa/Uni_enrollment_API/utils"
@@ -116,6 +117,7 @@ func (st *Student) AddStudent() error {
 		for _, id := range st.CoursesTaken {
 			_, err = cQuery.Exec(st.Id, id)
 			if err != nil {
+				fmt.Println(err.Error())
 				return err
 			}
 		}

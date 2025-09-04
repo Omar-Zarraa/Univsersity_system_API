@@ -70,6 +70,15 @@ func (s *Subject) AddSubject() error {
 	VALUES (?,?,?,?)`
 	prereqsQuery := `INSERT INTO prereqs (subjectID,prereqID) VALUES (?,?)`
 
+	if s.Prerequisites != nil {
+		for _, id := range s.Prerequisites {
+			_, err := GetSubjectByID(id)
+			if err != nil {
+				return err
+			}
+		}
+	}
+
 	pQuery, err := db.DB.Prepare(prereqsQuery)
 	if err != nil {
 		return err
@@ -98,4 +107,41 @@ func (s *Subject) AddSubject() error {
 
 	_, err = result.LastInsertId()
 	return err
+}
+
+func GetSubjectByID(id int64) (*Subject, error) {
+	subjectQuery := "SELECT * FROM subjects WHERE id = ?"
+	prereqsQuery := "SELECT prereqID FROM prereqs WHERE subjectID = ?"
+
+	pQuery, err := db.DB.Prepare(prereqsQuery)
+	if err != nil {
+
+		return nil, err
+	}
+
+	row := db.DB.QueryRow(subjectQuery, id)
+	var subject Subject
+	err = row.Scan(&subject.Id, &subject.Name, &subject.Acronym, &subject.Credit)
+	if err != nil {
+		return nil, err
+	}
+
+	rows, err := pQuery.Query(subject.Id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	if rows != nil {
+		for rows.Next() {
+			var prereq Prereq
+			err = rows.Scan(&prereq.PrereqID)
+			if err != nil {
+				return nil, err
+			}
+			subject.Prerequisites = append(subject.Prerequisites, prereq.PrereqID)
+		}
+	}
+
+	return &subject, nil
 }

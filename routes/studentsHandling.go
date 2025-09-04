@@ -91,7 +91,7 @@ func updateStudent(con *gin.Context) {
 	con.JSON(http.StatusOK, gin.H{"messgae": "Student updated", "Student": updatedStudent})
 }
 
-func login(con *gin.Context) {
+func studentLogin(con *gin.Context) {
 	var student models.User
 
 	err := con.ShouldBindJSON(&student)
@@ -106,9 +106,9 @@ func login(con *gin.Context) {
 		return
 	}
 
-	token, err := utils.GenerateAuthToken(student.StudentID)
+	token, err := utils.GenerateStudentToken(student.StudentID)
 	if err != nil {
-		con.JSON(http.StatusInternalServerError, gin.H{"message": "Could not authenticate user"})
+		con.JSON(http.StatusInternalServerError, gin.H{"message": "Could not authenticate student"})
 		return
 	}
 
