@@ -91,6 +91,15 @@ func (st *Student) AddStudent() error {
 	studentsQuery := "INSERT INTO students (id,fname,mname,lname,cumgpa,semgpa,credits,password) VALUES (?,?,?,?,?,?,?,?)"
 	coursesQuery := "INSERT INTO coursestaken (studentID, courseID) VALUES (?,?)"
 
+	if st.CoursesTaken != nil {
+		for _, id := range st.CoursesTaken {
+			_, err := GetSubjectByID(id)
+			if err != nil {
+				return err
+			}
+		}
+	}
+
 	cQuery, err := db.DB.Prepare(coursesQuery)
 	if err != nil {
 		return err

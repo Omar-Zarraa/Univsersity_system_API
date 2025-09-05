@@ -105,4 +105,24 @@ func createTables() {
 	if err != nil {
 		panic("Could not create courses taken table")
 	}
+
+	createSeatsTable := `
+	CREATE TABLE IF NOT EXISTS sections (
+		subjectid INTEGER NOT NULL,
+		classroom TEXT,
+		day INTEGER NOT NULL,
+		period INTEGER NOT NULL,
+		professor TEXT,
+		numofseats INTEGER,
+		sectionnum  INT NOT NULL,
+		labsectionnum INT NOT NULL,
+		PRIMARY KEY(subjectid,sectionnum,labsectionnum),
+		FOREIGN KEY(subjectid) REFERENCES subjects(id)
+	)
+	`
+
+	_, err = DB.Exec(createSeatsTable)
+	if err != nil {
+		panic("Could not create sections table")
+	}
 }
