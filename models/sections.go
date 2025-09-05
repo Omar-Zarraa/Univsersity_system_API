@@ -1,6 +1,8 @@
 package models
 
 import (
+	"fmt"
+
 	"github.com/Omar-Zarraa/Uni_enrollment_API/db"
 )
 
@@ -13,6 +15,18 @@ type Section struct {
 	NumOfSeats    int64
 	SectionNum    int64 `binding:"required"`
 	LabSectionNum int64
+}
+
+type UpdatedSection struct {
+	Classroom  string
+	Day        int64  `binding:"required"`
+	Period     int64  `binding:"required"`
+	Professor  string `binding:"required"`
+	NumOfSeats int64
+}
+
+type Increment struct{
+	Val bool 
 }
 
 func (se *Section) AddSectionForSubject() error {
@@ -106,4 +120,82 @@ func GetSectionsBySubjectID(subjectID int64) ([]Section, error) {
 	}
 
 	return sectionList, nil
+}
+
+func GetSection(subjectID, sectionNum, labsectionnum int64) (*Section, error) {
+	query := "SELECT * FROM sections WHERE subjectid = ? AND sectionnum = ? AND labsectionnum = ?"
+	pQuery, err := db.DB.Prepare(query)
+	if err != nil {
+		return nil, err
+	}
+	defer pQuery.Close()
+
+	row := pQuery.QueryRow(subjectID, sectionNum, labsectionnum)
+
+	var section Section
+	err = row.Scan(
+		&section.SubjectID,
+		&section.Classroom,
+		&section.Day,
+		&section.Period,
+		&section.Professor,
+		&section.NumOfSeats,
+		&section.SectionNum,
+		&section.LabSectionNum)
+	if err != nil {
+		return nil, err
+	}
+
+	return &section, nil
+}
+
+func (se Section) UpdateSection() error {
+	query := `
+	UPDATE sections
+	SET classroom = ?, day = ?, period = ?, professor = ?, numofseats = ?
+	WHERE subjectid = ? AND sectionnum = ? AND labsectionnum = ?
+	`
+
+	pQuery, err := db.DB.Prepare(query)
+	if err != nil {
+		fmt.Println("Hello")
+		return err
+	}
+
+	_, err = pQuery.Exec(
+		se.Classroom,
+		se.Day,
+		se.Period,
+		se.Professor,
+		se.NumOfSeats,
+		se.SubjectID,
+		se.SectionNum,
+		se.LabSectionNum)
+	if err != nil {
+		
+		return err
+	}
+
+	return nil
+}
+
+func (se Section) UpdateSectionSeats(increment bool) error {
+	query := `
+	UPDATE sections
+	SET numofseats = numofseats + ?
+	WHERE subjectid = ? AND sectionnum = ? AND labsectionnum = ?
+	`
+
+	var change int64 = -1
+	if increment {
+		change = 1
+	}
+
+	pQuery, err := db.DB.Prepare(query)
+	if err != nil {
+		return err
+	}
+
+	_, err = pQuery.Exec(change, se.SubjectID, se.SectionNum, se.LabSectionNum)
+	return err
 }

@@ -14,11 +14,18 @@ func RegisterRoutes(server *gin.Engine) {
 	admin.POST("/students", addStudent)
 	admin.GET("/students/:id", getStudentByID)
 	admin.PUT("/students/:id", updateStudent)
-	admin.POST("/enroll", addSectionForSubject)
-	admin.GET("/enroll", getSectionsForAllSubjects)
-	admin.GET("/enroll/:id", getSectionsBySubjectID)
+	admin.POST("/section", addSectionForSubject)
+	admin.PUT("/section/:subjectid/:sectionnum/:labsectionnum", updateSection)
 
 	server.POST("/students/login", studentLogin)
 	server.POST("/admin", addAdmin)
 	server.POST("/admin/login", adminLogin)
+	server.GET("/sections", getSectionsForAllSubjects)
+	server.GET("/sections/:subjectid", getSectionsBySubjectID)
+	server.GET("/sections/:subjectid/:sectionnum/:labsectionnum", getSection)
+
+	enroll:=server.Group("/enroll")
+	enroll.Use(middlewares.AuthenticateStudent)
+	enroll.PUT("/:subjectid/:sectionnum/:labsectionnum", updateSectionSeats)
+
 }

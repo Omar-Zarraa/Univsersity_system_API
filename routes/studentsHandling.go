@@ -75,13 +75,13 @@ func updateStudent(con *gin.Context) {
 	}
 
 	var updatedStudent = models.Student{
+		Id:           studentID,
 		CumGPA:       updatedInfo.CumGPA,
 		SemGPA:       updatedInfo.SemGPA,
 		Credits:      updatedInfo.Credits,
 		CoursesTaken: updatedInfo.CoursesTaken,
 	}
 
-	updatedStudent.Id = studentID
 	err = updatedStudent.UpdateStudent()
 	if err != nil {
 		con.JSON(http.StatusInternalServerError, gin.H{"message": "Could not update student"})
