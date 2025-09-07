@@ -227,3 +227,47 @@ func (st *User) ValidateStudent() error {
 
 	return nil
 }
+
+func (st *Student) Enroll(se Section) error {
+	query := "INSERT INTO enrolledin(studentid,subjectid,sectionnum,labsectionnum) VALUES (?,?,?,?)"
+	pQuery, err := db.DB.Prepare(query)
+	if err != nil {
+		return err
+	}
+	defer pQuery.Close()
+
+	result, err := pQuery.Exec(st.Id, se.SubjectID, se.SectionNum, se.LabSectionNum)
+	if err != nil {
+		return err
+	}
+
+	_, err = result.LastInsertId()
+	if err != nil {
+		return err
+	}
+
+	err = se.UpdateSectionSeats(false)
+	return err
+}
+
+func (st Student) GetEnrolledSections() ([]Section, error) {
+	query := "SELECT subjectid,sectionnum,labsectionnum FROM enrolledin WHERE studentid = ?"
+	rows, err := db.DB.Query(query, st.Id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var sections = []Section{}
+
+	for rows.Next() {
+		var section Section
+		err = rows.Scan(&section.SubjectID, &section.SectionNum, &section.LabSectionNum)
+		if err != nil {
+			return nil, err
+		}
+		sections = append(sections, section)
+	}
+
+	return sections, nil
+}

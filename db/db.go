@@ -125,4 +125,20 @@ func createTables() {
 	if err != nil {
 		panic("Could not create sections table")
 	}
+
+	createEnrolledInTable := `
+	CREATE TABLE IF NOT EXISTS enrolledin (
+		studentid INTEGER NOT NULL,
+		subjectid INTEGER NOT NULL,
+		sectionnum INTEGER NOT NULL,
+		labsectionnum INTEGER NOT NULL,
+		FOREIGN KEY(studentid) REFERENCES students(id),
+		FOREIGN KEY(subjectid,sectionnum,labsectionnum) REFERENCES sections(subjectid,sectionnum,labsectionnum)
+	)
+	`
+
+	_, err = DB.Exec(createEnrolledInTable)
+	if err != nil {
+		panic("Could not create enrolledin table")
+	}
 }

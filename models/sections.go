@@ -1,8 +1,6 @@
 package models
 
 import (
-	"fmt"
-
 	"github.com/Omar-Zarraa/Uni_enrollment_API/db"
 )
 
@@ -25,8 +23,8 @@ type UpdatedSection struct {
 	NumOfSeats int64
 }
 
-type Increment struct{
-	Val bool 
+type Increment struct {
+	Val bool
 }
 
 func (se *Section) AddSectionForSubject() error {
@@ -158,7 +156,6 @@ func (se Section) UpdateSection() error {
 
 	pQuery, err := db.DB.Prepare(query)
 	if err != nil {
-		fmt.Println("Hello")
 		return err
 	}
 
@@ -172,7 +169,7 @@ func (se Section) UpdateSection() error {
 		se.SectionNum,
 		se.LabSectionNum)
 	if err != nil {
-		
+
 		return err
 	}
 
@@ -198,4 +195,18 @@ func (se Section) UpdateSectionSeats(increment bool) error {
 
 	_, err = pQuery.Exec(change, se.SubjectID, se.SectionNum, se.LabSectionNum)
 	return err
+}
+
+func (se Section) DeleteSection() error {
+	query := "DELETE FROM sections WHERE subjectid = ? AND sectionnum = ? AND labsectionnum = ?"
+	pQuery, err := db.DB.Prepare(query)
+	if err != nil {
+		return err
+	}
+	defer pQuery.Close()
+
+	_, err = pQuery.Exec(se.SubjectID, se.SectionNum, se.LabSectionNum)
+
+	return err
+
 }
