@@ -271,3 +271,20 @@ func (st Student) GetEnrolledSections() ([]Section, error) {
 
 	return sections, nil
 }
+
+func (st *Student) Withdraw(se Section) error {
+	query := "DELETE FROM enrolledin WHERE studentid = ? AND subjectid = ? AND sectionnum = ? AND labsectionnum = ?"
+	stmt, err := db.DB.Prepare(query)
+	if err != nil {
+		return err
+	}
+	defer stmt.Close()
+
+	_, err = stmt.Exec(st.Id, se.SubjectID, se.SectionNum, se.LabSectionNum)
+	if err != nil {
+		return err
+	}
+
+	err = se.UpdateSectionSeats(true)
+	return err
+}

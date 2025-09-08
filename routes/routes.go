@@ -29,4 +29,5 @@ func RegisterRoutes(server *gin.Engine) {
 	enroll.Use(middlewares.AuthenticateStudent)
 	enroll.PUT("/:subjectid/:sectionnum/:labsectionnum", enrollStudent)
 	enroll.GET("/sections", getEnrolledSections)
+	enroll.DELETE("/:subjectid/:sectionnum/:labsectionnum", withdraw)
 }
