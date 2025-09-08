@@ -17,6 +17,7 @@ func RegisterRoutes(server *gin.Engine) {
 	admin.POST("/section", addSectionForSubject)
 	admin.PUT("/section/:subjectid/:sectionnum/:labsectionnum", updateSection)
 	admin.DELETE("/:subjectid/:sectionnum/:labsectionnum", deleteSection)
+	admin.PUT("/updatemarks/:studentid/:subjectid", updateMarks)
 
 	server.POST("/students/login", studentLogin)
 	server.POST("/admin", addAdmin)
@@ -30,4 +31,6 @@ func RegisterRoutes(server *gin.Engine) {
 	enroll.PUT("/:subjectid/:sectionnum/:labsectionnum", enrollStudent)
 	enroll.GET("/sections", getEnrolledSections)
 	enroll.DELETE("/:subjectid/:sectionnum/:labsectionnum", withdraw)
+	enroll.POST("/sections", saveSections)
+	enroll.GET("/marks", getMarks)
 }

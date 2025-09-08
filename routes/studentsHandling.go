@@ -215,3 +215,105 @@ func withdraw(con *gin.Context) {
 
 	con.JSON(http.StatusOK, gin.H{"message": "Withrdrew"})
 }
+
+func saveSections(con *gin.Context) {
+	studentid := con.GetInt64("studentID")
+	student, err := models.GetStudentByID(studentid)
+	if err != nil {
+		con.JSON(http.StatusInternalServerError, gin.H{"message": "Could not find student"})
+		return
+	}
+
+	sections, err := student.GetEnrolledSections()
+	if err != nil {
+		con.JSON(http.StatusInternalServerError, gin.H{"message": "Could not get enrolled sections"})
+		return
+	}
+
+	var subjects = make(map[*models.Subject]bool)
+
+	for _, section := range sections {
+		subject, err := models.GetSubjectByID(section.SubjectID)
+		if err != nil {
+			con.JSON(http.StatusInternalServerError, gin.H{"message": "Could not find subject"})
+			return
+		}
+		subjects[subject] = true
+	}
+
+	err = student.SaveSections(subjects)
+	if err != nil {
+		con.JSON(http.StatusInternalServerError, gin.H{"message": "Could not save sections"})
+		return
+	}
+
+	con.JSON(http.StatusOK, gin.H{"message": "Sections saved"})
+}
+
+func getMarks(con *gin.Context) {
+	studentid := con.GetInt64("studentID")
+	student, err := models.GetStudentByID(studentid)
+	if err != nil {
+		con.JSON(http.StatusInternalServerError, gin.H{"message": "Could not find student"})
+		return
+	}
+
+	marks, err := student.GetAllMarks()
+	if err != nil {
+		con.JSON(http.StatusInternalServerError, gin.H{"message": "Could not get marjs"})
+		return
+	}
+
+	con.JSON(http.StatusOK, marks)
+}
+
+func updateMarks(con *gin.Context) {
+	subjectID, err := strconv.ParseInt(con.Param("subjectid"), 10, 64)
+	if err != nil {
+		con.JSON(http.StatusBadRequest, gin.H{"message": "Invalid ID format"})
+		return
+	}
+
+	studentID, err := strconv.ParseInt(con.Param("studentid"), 10, 64)
+	if err != nil {
+		con.JSON(http.StatusBadRequest, gin.H{"message": "Invalid ID format"})
+		return
+	}
+
+	subject, err := models.GetSubjectByID(subjectID)
+	if err != nil {
+		con.JSON(http.StatusInternalServerError, gin.H{"message": "Could not find subject"})
+		return
+	}
+
+	student, err := models.GetStudentByID(studentID)
+	if err != nil {
+		con.JSON(http.StatusInternalServerError, gin.H{"mesage": "Could not find student"})
+		return
+	}
+
+	var bindMarks models.BindMarks
+	err = con.ShouldBindJSON(&bindMarks)
+	if err != nil {
+		con.JSON(http.StatusBadRequest, gin.H{"message": "Could not parse data"})
+		return
+	}
+
+	var newMarks = models.Marks{
+		StudentID:  studentID,
+		SubjectID:  subjectID,
+		Activities: bindMarks.Activities,
+		FirstQuiz:  bindMarks.FirstQuiz,
+		Mid:        bindMarks.Mid,
+		SecondQuiz: bindMarks.SecondQuiz,
+		Final:      bindMarks.Final,
+	}
+
+	err = student.UpdateSubjectMarks(*subject, newMarks)
+	if err != nil {
+		con.JSON(http.StatusInternalServerError, gin.H{"message": "Could not update marks"})
+		return
+	}
+
+	con.JSON(http.StatusOK, gin.H{"message": "Marks updated"})
+}

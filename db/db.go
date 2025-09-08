@@ -79,20 +79,20 @@ func createTables() {
 		panic("Could not create students table")
 	}
 
-	createCoursesTakenTable := `
-	CREATE TABLE IF NOT EXISTS coursestaken (
-		studentID INTEGER NOT NULL,
-		courseID INTEGER NOT NULL,
-		PRIMARY KEY(studentID,courseID),
-		FOREIGN KEY(studentID) REFERENCES students(id),
-		FOREIGN KEY(courseID) REFERENCES subjects(id)
-	)
-	`
+	// createCoursesTakenTable := `
+	// CREATE TABLE IF NOT EXISTS coursestaken (
+	// 	studentID INTEGER NOT NULL,
+	// 	courseID INTEGER NOT NULL,
+	// 	PRIMARY KEY(studentID,courseID),
+	// 	FOREIGN KEY(studentID) REFERENCES students(id),
+	// 	FOREIGN KEY(courseID) REFERENCES subjects(id)
+	// )
+	// `
 
-	_, err = DB.Exec(createCoursesTakenTable)
-	if err != nil {
-		panic("Could not create courses taken table")
-	}
+	// _, err = DB.Exec(createCoursesTakenTable)
+	// if err != nil {
+	// 	panic("Could not create courses taken table")
+	// }
 
 	createAdminsTable := `
 	CREATE TABLE IF NOT EXISTS admins(
@@ -140,5 +140,26 @@ func createTables() {
 	_, err = DB.Exec(createEnrolledInTable)
 	if err != nil {
 		panic("Could not create enrolledin table")
+	}
+
+	createMarksTable := `
+	CREATE TABLE IF NOT EXISTS marks (
+		studentid INTEGER NOT NULL,
+		subjectid INTEGER NOT NULL,
+		activities INTEGER,
+		firstquiz INTEGER,
+		mid INTEGER,
+		secondquiz INTEGER,
+		final INTEGER,
+		sumofmarks INTEGER,
+		PRIMARY KEY(studentid,subjectid),
+		FOREIGN KEY(studentid) REFERENCES students(id),
+		FOREIGN KEY(subjectid) REFERENCES subjects(id)
+	)
+	`
+
+	_, err = DB.Exec(createMarksTable)
+	if err != nil {
+		panic("Could not create marks table")
 	}
 }

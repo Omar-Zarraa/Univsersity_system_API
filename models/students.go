@@ -1,6 +1,7 @@
 package models
 
 import (
+	"database/sql"
 	"errors"
 	"fmt"
 
@@ -25,6 +26,36 @@ type CourseTaken struct {
 	CourseID  int64 `binding:"required"`
 }
 
+type Marks struct {
+	StudentID  int64 `binding:"required"`
+	SubjectID  int64 `binding:"required"`
+	Activities int64
+	FirstQuiz  int64
+	Mid        int64
+	SecondQuiz int64
+	Final      int64
+	SumOfMarks int64
+}
+
+type BindMarks struct {
+	Activities  int64
+	FirstQuiz  int64
+	Mid        int64
+	SecondQuiz int64
+	Final      int64
+}
+
+type TempMarks struct {
+	StudentID  int64 `binding:"required"`
+	SubjectID  int64 `binding:"required"`
+	Activities sql.NullInt64
+	FirstQuiz  sql.NullInt64
+	Mid        sql.NullInt64
+	SecondQuiz sql.NullInt64
+	Final      sql.NullInt64
+	SumOfMarks sql.NullInt64
+}
+
 type UpdateStudent struct {
 	CumGPA       float64 `binding:"required"`
 	SemGPA       float64 `binding:"required"`
@@ -39,7 +70,7 @@ type User struct {
 
 func GetStudents() ([]Student, error) {
 	studentsQuery := "SELECT * FROM students"
-	coursesQuery := "SELECT courseID FROM coursestaken WHERE studentID = ?"
+	coursesQuery := "SELECT subjectid FROM marks WHERE studentid = ?"
 
 	cQuery, err := db.DB.Prepare(coursesQuery)
 	if err != nil {
@@ -89,7 +120,7 @@ func GetStudents() ([]Student, error) {
 
 func (st *Student) AddStudent() error {
 	studentsQuery := "INSERT INTO students (id,fname,mname,lname,cumgpa,semgpa,credits,password) VALUES (?,?,?,?,?,?,?,?)"
-	coursesQuery := "INSERT INTO coursestaken (studentID, courseID) VALUES (?,?)"
+	coursesQuery := "INSERT INTO marks (studentid, subjectid) VALUES (?,?)"
 
 	if st.CoursesTaken != nil {
 		for _, id := range st.CoursesTaken {
@@ -138,7 +169,7 @@ func (st *Student) AddStudent() error {
 
 func GetStudentByID(id int64) (*Student, error) {
 	studentQuery := "SELECT * FROM students WHERE id = ?"
-	coursesQuery := "SELECT courseID FROM coursestaken WHERE studentID = ?"
+	coursesQuery := "SELECT subjectid FROM marks WHERE studentid = ?"
 
 	pQuery, err := db.DB.Prepare(coursesQuery)
 	if err != nil {
@@ -179,7 +210,7 @@ func (st Student) UpdateStudent() error {
 	SET cumgpa = ?, semgpa = ?, credits = ?
 	WHERE id = ?
 	`
-	insertQuery := "INSERT INTO coursestaken (studentID,courseID) VALUES (?,?)"
+	insertQuery := "INSERT INTO marks (studentid,courseid) VALUES (?,?)"
 
 	uQuery, err := db.DB.Prepare(updateQuery)
 	if err != nil {
@@ -286,5 +317,121 @@ func (st *Student) Withdraw(se Section) error {
 	}
 
 	err = se.UpdateSectionSeats(true)
+	return err
+}
+
+func (st *Student) SaveSections(subjects map[*Subject]bool) error {
+	query := "INSERT INTO marks (studentid,subjectid) VALUES (?,?)"
+	stmt, err := db.DB.Prepare(query)
+	if err != nil {
+		return err
+	}
+
+	for subject := range subjects {
+		_, err := stmt.Exec(st.Id, subject.Id)
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+func (st *Student) GetAllMarks() ([]Marks, error) {
+	query := "SELECT * FROM marks WHERE studentid = ?"
+
+	rows, err := db.DB.Query(query, st.Id)
+	if err != nil {
+
+		return nil, err
+	}
+	defer rows.Close()
+
+	var marks []Marks
+
+	for rows.Next() {
+		var temp TempMarks
+		err = rows.Scan(&temp.StudentID, &temp.SubjectID, &temp.Activities, &temp.FirstQuiz, &temp.Mid, &temp.SecondQuiz, &temp.Final, &temp.SumOfMarks)
+		if err != nil {
+			fmt.Println(err.Error())
+			return nil, err
+		}
+
+		var mark = Marks{
+			StudentID:  temp.StudentID,
+			SubjectID:  temp.SubjectID,
+			Activities: temp.Activities.Int64,
+			FirstQuiz:  temp.FirstQuiz.Int64,
+			Mid:        temp.Mid.Int64,
+			SecondQuiz: temp.SecondQuiz.Int64,
+			Final:      temp.Final.Int64,
+			SumOfMarks: temp.SumOfMarks.Int64,
+		}
+		marks = append(marks, mark)
+	}
+
+	return marks, nil
+}
+
+func (st *Student) GetSubjectMarks(su Subject) (Marks, error) {
+	query := "SELECT * FROM marks WHERE studentid = ? AND subjectid = ?"
+	row := db.DB.QueryRow(query, st.Id, su.Id)
+
+	var temp TempMarks
+	err := row.Scan(&temp.StudentID, &temp.SubjectID, &temp.Activities, &temp.FirstQuiz, &temp.Mid, &temp.SecondQuiz, &temp.Final, &temp.SumOfMarks)
+	var mark = Marks{
+		StudentID:  temp.StudentID,
+		SubjectID:  temp.SubjectID,
+		Activities: temp.Activities.Int64,
+		FirstQuiz:  temp.FirstQuiz.Int64,
+		Mid:        temp.Mid.Int64,
+		SecondQuiz: temp.SecondQuiz.Int64,
+		Final:      temp.Final.Int64,
+		SumOfMarks: temp.SumOfMarks.Int64,
+	}
+
+	return mark, err
+}
+
+func (st *Student) UpdateSubjectMarks(su Subject, newMarks Marks) error {
+	initialQuery := `
+		UPDATE marks
+		SET activities = ?, firstquiz = ?, mid = ?, secondquiz = ?, final = ?, sumofmarks = ?
+		WHERE studentid = ? AND subjectid = ?
+	`
+
+	stmt, err := db.DB.Prepare(initialQuery)
+	if err != nil {
+		return err
+	}
+	defer stmt.Close()
+
+	marks, err := st.GetSubjectMarks(su)
+	if err != nil {
+		return err
+	}
+
+	var sumofmarks int64 = (marks.Activities +
+		marks.FirstQuiz +
+		marks.Mid +
+		marks.SecondQuiz +
+		marks.Final +
+		marks.SumOfMarks +
+		newMarks.Activities +
+		newMarks.FirstQuiz +
+		newMarks.Mid +
+		newMarks.SecondQuiz +
+		newMarks.Final)
+
+	_, err = stmt.Exec(
+		newMarks.Activities,
+		newMarks.FirstQuiz,
+		newMarks.Mid,
+		newMarks.SecondQuiz,
+		newMarks.Final,
+		sumofmarks,
+		st.Id,
+		su.Id)
+
 	return err
 }
