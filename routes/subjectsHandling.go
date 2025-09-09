@@ -2,6 +2,7 @@ package routes
 
 import (
 	"net/http"
+	"strconv"
 
 	"github.com/Omar-Zarraa/Uni_enrollment_API/models"
 	"github.com/gin-gonic/gin"
@@ -33,4 +34,26 @@ func addSubject(con *gin.Context) {
 	}
 
 	con.JSON(http.StatusOK, gin.H{"message": "Subject added", "Subject": subject})
+}
+
+func deleteSubject(con *gin.Context) {
+	subjectID, err := strconv.ParseInt(con.Param("subjectid"), 10, 64)
+	if err != nil {
+		con.JSON(http.StatusBadRequest, gin.H{"message": "Invalid ID format"})
+		return
+	}
+
+	subject, err := models.GetSubjectByID(subjectID)
+	if err != nil {
+		con.JSON(http.StatusInternalServerError, gin.H{"message": "Could not find subject"})
+		return
+	}
+
+	err = subject.DeleteSubject()
+	if err != nil {
+		con.JSON(http.StatusInternalServerError, gin.H{"message": "Could not delete subject"})
+		return
+	}
+
+	con.JSON(http.StatusOK, gin.H{"message": "Subject deleted"})
 }

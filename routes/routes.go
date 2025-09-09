@@ -18,6 +18,7 @@ func RegisterRoutes(server *gin.Engine) {
 	admin.PUT("/section/:subjectid/:sectionnum/:labsectionnum", updateSection)
 	admin.DELETE("/:subjectid/:sectionnum/:labsectionnum", deleteSection)
 	admin.PUT("/updatemarks/:studentid/:subjectid", updateMarks)
+	admin.DELETE("/subject/:subjectid", deleteSubject)
 
 	server.POST("/students/login", studentLogin)
 	server.POST("/admin", addAdmin)

@@ -145,3 +145,29 @@ func GetSubjectByID(id int64) (*Subject, error) {
 
 	return &subject, nil
 }
+
+func (su *Subject) DeleteSubject() error {
+	query := "DELETE FROM subjects WHERE id = ?"
+	prereqQuery := "DELETE FROM prereqs WHERE subjectID = ?"
+
+	stmt, err := db.DB.Prepare(query)
+	if err != nil {
+		return err
+	}
+	defer stmt.Close()
+
+	prereqStmt, err := db.DB.Prepare(prereqQuery)
+	if err != nil {
+		return err
+	}
+	defer prereqStmt.Close()
+
+	_, err = prereqStmt.Exec(su.Id)
+	if err != nil {
+		return err
+	}
+
+	_, err = stmt.Exec(su.Id)
+
+	return err
+}
