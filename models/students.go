@@ -38,7 +38,7 @@ type Marks struct {
 }
 
 type BindMarks struct {
-	Activities  int64
+	Activities int64
 	FirstQuiz  int64
 	Mid        int64
 	SecondQuiz int64
@@ -433,5 +433,18 @@ func (st *Student) UpdateSubjectMarks(su Subject, newMarks Marks) error {
 		st.Id,
 		su.Id)
 
+	return err
+}
+
+func (st *Student) Drop(su Subject) error {
+	query := "DELETE FROM marks WHERE studentid = ? AND subjectid = ?"
+
+	stmt, err := db.DB.Prepare(query)
+	if err != nil {
+		return err
+	}
+	defer stmt.Close()
+
+	_, err = stmt.Exec(st.Id, su.Id)
 	return err
 }

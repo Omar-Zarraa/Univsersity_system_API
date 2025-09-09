@@ -33,4 +33,5 @@ func RegisterRoutes(server *gin.Engine) {
 	enroll.DELETE("/:subjectid/:sectionnum/:labsectionnum", withdraw)
 	enroll.POST("/sections", saveSections)
 	enroll.GET("/marks", getMarks)
+	enroll.DELETE("/subject/:subjectid", dropSubject)
 }

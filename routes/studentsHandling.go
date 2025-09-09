@@ -317,3 +317,32 @@ func updateMarks(con *gin.Context) {
 
 	con.JSON(http.StatusOK, gin.H{"message": "Marks updated"})
 }
+
+func dropSubject(con *gin.Context) {
+	studentid := con.GetInt64("studentID")
+	student, err := models.GetStudentByID(studentid)
+	if err != nil {
+		con.JSON(http.StatusInternalServerError, gin.H{"message": "Could not find student"})
+		return
+	}
+
+	subjectID, err := strconv.ParseInt(con.Param("subjectid"), 10, 64)
+	if err != nil {
+		con.JSON(http.StatusBadRequest, gin.H{"message": "Invalid ID format"})
+		return
+	}
+
+	subject, err := models.GetSubjectByID(subjectID)
+	if err != nil {
+		con.JSON(http.StatusInternalServerError, gin.H{"message": "Could not find subject"})
+		return
+	}
+
+	err = student.Drop(*subject)
+	if err != nil {
+		con.JSON(http.StatusInternalServerError, gin.H{"message": "Could not drop subject"})
+		return
+	}
+
+	con.JSON(http.StatusOK, gin.H{"message": "Subject dropped"})
+}
