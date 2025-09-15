@@ -9,7 +9,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func getStudnts(con *gin.Context) {
+func getStudents(con *gin.Context) {
 	students, err := models.GetStudents()
 	if err != nil {
 		con.JSON(http.StatusInternalServerError, gin.H{"message": "Could not fetch students"})

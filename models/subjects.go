@@ -17,6 +17,10 @@ type Prereq struct {
 	PrereqID  int64 `binding:"required"`
 }
 
+type SubjectIDList struct {
+	IDs []int64 `binding:"required"`
+}
+
 func GetSubjects() ([]Subject, error) {
 	subjectsQuery := "SELECT * FROM Subjects"
 	prereqsQuery := "SELECT * FROM prereqs WHERE subjectID = ?"
@@ -148,7 +152,7 @@ func GetSubjectByID(id int64) (*Subject, error) {
 
 func (su *Subject) DeleteSubject() error {
 	query := "DELETE FROM subjects WHERE id = ?"
-	prereqQuery := "DELETE FROM prereqs WHERE subjectID = ?"
+	prereqQuery := "DELETE FROM prereqs WHERE subjectID = ? OR prereqID = ?"
 
 	stmt, err := db.DB.Prepare(query)
 	if err != nil {
@@ -162,7 +166,7 @@ func (su *Subject) DeleteSubject() error {
 	}
 	defer prereqStmt.Close()
 
-	_, err = prereqStmt.Exec(su.Id)
+	_, err = prereqStmt.Exec(su.Id, su.Id)
 	if err != nil {
 		return err
 	}
@@ -170,4 +174,23 @@ func (su *Subject) DeleteSubject() error {
 	_, err = stmt.Exec(su.Id)
 
 	return err
+}
+
+func (su *Subject) UpdatePrereqs(prereqs []Subject) error {
+	query := "INSERT INTO prereqs (subjectID, prereqID) VALUES (?,?)"
+
+	stmt, err := db.DB.Prepare(query)
+	if err != nil {
+		return err
+	}
+	defer stmt.Close()
+
+	for _, prereq := range prereqs {
+		_, err = stmt.Exec(su.Id, prereq.Id)
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
 }

@@ -57,3 +57,44 @@ func deleteSubject(con *gin.Context) {
 
 	con.JSON(http.StatusOK, gin.H{"message": "Subject deleted"})
 }
+
+func updatePrereqs(con *gin.Context) {
+	subjectID, err := strconv.ParseInt(con.Param("subjectid"), 10, 64)
+	if err != nil {
+		con.JSON(http.StatusBadRequest, gin.H{"message": "Invalid ID format"})
+		return
+	}
+
+	subject, err := models.GetSubjectByID(subjectID)
+	if err != nil {
+		con.JSON(http.StatusInternalServerError, gin.H{"message": "Could not find subject"})
+		return
+	}
+
+	var prereqs models.SubjectIDList
+
+	err = con.ShouldBindJSON(&prereqs)
+	if err != nil {
+		con.JSON(http.StatusBadRequest, gin.H{"message": "Could not parse data"})
+		return
+	}
+
+	var subjects = []models.Subject{}
+
+	for _, id := range prereqs.IDs {
+		subject, err := models.GetSubjectByID(id)
+		if err != nil {
+			con.JSON(http.StatusInternalServerError, gin.H{"message": "Could not find prereq", "id": id})
+			return
+		}
+		subjects = append(subjects, *subject)
+	}
+
+	err = subject.UpdatePrereqs(subjects)
+	if err != nil {
+		con.JSON(http.StatusInternalServerError, gin.H{"message": "Could not update prerequisites"})
+		return
+	}
+
+	con.JSON(http.StatusOK, gin.H{"message": "Prerequisites updated"})
+}
