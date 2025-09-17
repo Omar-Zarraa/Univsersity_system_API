@@ -8,7 +8,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// Authenticate gets the authentication token sent with the user and sends it to the 'VerifyAuthToken' function.
+// AuthenticateStudent gets the authentication token sent with the user and sends it to the 'VerifyStudentToken' function.
 func AuthenticateStudent(con *gin.Context) {
 	token := con.Request.Header.Get("Authorization")
 
@@ -27,6 +27,7 @@ func AuthenticateStudent(con *gin.Context) {
 	con.Next()
 }
 
+// AuthenticateStudent gets the authentication token sent with the user and sends it to the 'VerifyAdminToken' function.
 func AuthenticateAdmin(con *gin.Context) {
 	token := con.Request.Header.Get("Authorization")
 

@@ -6,6 +6,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+//Main package and function used to initialize the data base and run the server
 func main() {
 	db.InitDB()
 	server := gin.Default()

@@ -9,6 +9,7 @@ import (
 	"github.com/Omar-Zarraa/Uni_enrollment_API/utils"
 )
 
+//Student is the main struct used to define the structure of the students' information.
 type Student struct {
 	Id           int64  `binding:"required"`
 	Fname        string `binding:"required"`
@@ -21,11 +22,7 @@ type Student struct {
 	CoursesTaken []int64
 }
 
-type CourseTaken struct {
-	StudentID int64 `binding:"required"`
-	CourseID  int64 `binding:"required"`
-}
-
+//Marks is used as the struct that defines the structure of the marks information in the data base.
 type Marks struct {
 	StudentID  int64 `binding:"required"`
 	SubjectID  int64 `binding:"required"`
@@ -37,6 +34,7 @@ type Marks struct {
 	SumOfMarks int64
 }
 
+//BindMarks is used as the structure of the updated marks information structure sent when updating a student's marks.
 type BindMarks struct {
 	Activities int64
 	FirstQuiz  int64
@@ -45,6 +43,7 @@ type BindMarks struct {
 	Final      int64
 }
 
+//TempMarks is used to handle NULL errors when retrieving student information from the data base.
 type TempMarks struct {
 	StudentID  int64 `binding:"required"`
 	SubjectID  int64 `binding:"required"`
@@ -56,6 +55,7 @@ type TempMarks struct {
 	SumOfMarks sql.NullInt64
 }
 
+//UpdateStudent sets the structure of the data sent when updating a student's information.
 type UpdateStudent struct {
 	CumGPA       float64 `binding:"required"`
 	SemGPA       float64 `binding:"required"`
@@ -63,11 +63,13 @@ type UpdateStudent struct {
 	CoursesTaken []int64 `binding:"required"`
 }
 
+//User is used as the structure of the data sent when logging in as a student.
 type User struct {
 	StudentID int64  `binding:"required"`
 	Password  string `binding:"required"`
 }
 
+//GetStudents uses two SELECT queries to fetch all student information in the data base and returns it as a list.
 func GetStudents() ([]Student, error) {
 	studentsQuery := "SELECT * FROM students"
 	coursesQuery := "SELECT subjectid FROM marks WHERE studentid = ?"
@@ -99,13 +101,13 @@ func GetStudents() ([]Student, error) {
 		defer rowsC.Close()
 
 		for rowsC.Next() {
-			var courseTaken CourseTaken
-			err = rowsC.Scan(&courseTaken.CourseID)
+			var courseTaken Marks
+			err = rowsC.Scan(&courseTaken.SubjectID)
 			if err != nil {
 				return nil, err
 			}
 
-			student.CoursesTaken = append(student.CoursesTaken, courseTaken.CourseID)
+			student.CoursesTaken = append(student.CoursesTaken, courseTaken.SubjectID)
 		}
 
 		students = append(students, student)
@@ -118,6 +120,8 @@ func GetStudents() ([]Student, error) {
 	return students, nil
 }
 
+//AddStudent uses two INSERT queries and the student information of the Student that called it 
+//to insert it into the data base.
 func (st *Student) AddStudent() error {
 	studentsQuery := "INSERT INTO students (id,fname,mname,lname,cumgpa,semgpa,credits,password) VALUES (?,?,?,?,?,?,?,?)"
 	coursesQuery := "INSERT INTO marks (studentid, subjectid) VALUES (?,?)"
@@ -167,6 +171,7 @@ func (st *Student) AddStudent() error {
 	return err
 }
 
+//GetStudentByID uses two SELECT queries and the 'id' parameter to fetch the student information matching that id.
 func GetStudentByID(id int64) (*Student, error) {
 	studentQuery := "SELECT * FROM students WHERE id = ?"
 	coursesQuery := "SELECT subjectid FROM marks WHERE studentid = ?"
@@ -192,18 +197,19 @@ func GetStudentByID(id int64) (*Student, error) {
 
 	if rows != nil {
 		for rows.Next() {
-			var courseTaken CourseTaken
-			err = rows.Scan(&courseTaken.CourseID)
+			var courseTaken Marks
+			err = rows.Scan(&courseTaken.SubjectID)
 			if err != nil {
 				return nil, err
 			}
-			student.CoursesTaken = append(student.CoursesTaken, courseTaken.CourseID)
+			student.CoursesTaken = append(student.CoursesTaken, courseTaken.SubjectID)
 		}
 	}
 
 	return &student, nil
 }
 
+//UpdateStudent uses an UPDATE and an INSERT query to update the student information of the Student that called it.
 func (st Student) UpdateStudent() error {
 	updateQuery := `
 	UPDATE students 
@@ -242,6 +248,7 @@ func (st Student) UpdateStudent() error {
 
 }
 
+//ValidateStudent uses a SELECT query to validate the existence and the password of the User that called it.
 func (st *User) ValidateStudent() error {
 	query := "SELECT password FROM students WHERE id =?"
 	row := db.DB.QueryRow(query, st.StudentID)
@@ -259,6 +266,7 @@ func (st *User) ValidateStudent() error {
 	return nil
 }
 
+//Enroll uses an INSERT query to enroll the student in the Section provided in the 'se' parameter.
 func (st *Student) Enroll(se Section) error {
 	query := "INSERT INTO enrolledin(studentid,subjectid,sectionnum,labsectionnum) VALUES (?,?,?,?)"
 	pQuery, err := db.DB.Prepare(query)
@@ -281,6 +289,7 @@ func (st *Student) Enroll(se Section) error {
 	return err
 }
 
+//GetEnrolledSections uses a SELECT query to fetch all the enrolled sections of the Student that called it.
 func (st Student) GetEnrolledSections() ([]Section, error) {
 	query := "SELECT subjectid,sectionnum,labsectionnum FROM enrolledin WHERE studentid = ?"
 	rows, err := db.DB.Query(query, st.Id)
@@ -303,6 +312,7 @@ func (st Student) GetEnrolledSections() ([]Section, error) {
 	return sections, nil
 }
 
+//Withdraw uses a DELETE query to remove the Student that called it from the Section provided in the 'se' parameter.
 func (st *Student) Withdraw(se Section) error {
 	query := "DELETE FROM enrolledin WHERE studentid = ? AND subjectid = ? AND sectionnum = ? AND labsectionnum = ?"
 	stmt, err := db.DB.Prepare(query)
@@ -320,6 +330,8 @@ func (st *Student) Withdraw(se Section) error {
 	return err
 }
 
+//SaveSections uses an INSERT query to create the 'marks' table rows for the subjects that the Student
+//that called it enrolled in.
 func (st *Student) SaveSections(subjects map[*Subject]bool) error {
 	query := "INSERT INTO marks (studentid,subjectid) VALUES (?,?)"
 	stmt, err := db.DB.Prepare(query)
@@ -337,6 +349,7 @@ func (st *Student) SaveSections(subjects map[*Subject]bool) error {
 	return nil
 }
 
+//GetAllMarks fetches all the marks information of the Student that called it and returns it as a list.
 func (st *Student) GetAllMarks() ([]Marks, error) {
 	query := "SELECT * FROM marks WHERE studentid = ?"
 
@@ -373,6 +386,8 @@ func (st *Student) GetAllMarks() ([]Marks, error) {
 	return marks, nil
 }
 
+//GetSubjectMarks uses a SELECT query to fetch all the marks of the Student who called it for the Subject
+//provided in the 'su' parameter.
 func (st *Student) GetSubjectMarks(su Subject) (Marks, error) {
 	query := "SELECT * FROM marks WHERE studentid = ? AND subjectid = ?"
 	row := db.DB.QueryRow(query, st.Id, su.Id)
@@ -393,6 +408,8 @@ func (st *Student) GetSubjectMarks(su Subject) (Marks, error) {
 	return mark, err
 }
 
+//UpdateSubjectMarks uses an UPDATE query to update the marks of the Student that called it for the subject
+//provided in the 'su' parameter with the information provided in the 'newMarks' parameter.
 func (st *Student) UpdateSubjectMarks(su Subject, newMarks Marks) error {
 	initialQuery := `
 		UPDATE marks
@@ -436,6 +453,8 @@ func (st *Student) UpdateSubjectMarks(su Subject, newMarks Marks) error {
 	return err
 }
 
+//Drop uses a DELETE query to delete the marks information of the Student that called it for the subject
+//provided in the 'su' parameter.
 func (st *Student) Drop(su Subject) error {
 	query := "DELETE FROM marks WHERE studentid = ? AND subjectid = ?"
 

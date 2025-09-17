@@ -8,6 +8,8 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+//addSectionForSubject takes the JSON data for the section and calls on the 'AddSectionForSubject'
+//to add the section to the data base.
 func addSectionForSubject(con *gin.Context) {
 	var section models.Section
 
@@ -26,6 +28,8 @@ func addSectionForSubject(con *gin.Context) {
 	con.JSON(http.StatusOK, gin.H{"message": "section added", "section": section})
 }
 
+//getSectionsForAllSubjects retrieves all the sections in the data base by calling on 'GetSectionsForAllSubjects'
+//and sends them as JSON data
 func getSectionsForAllSubjects(con *gin.Context) {
 	sections, err := models.GetSectionsForAllSubjects()
 	if err != nil {
@@ -36,6 +40,8 @@ func getSectionsForAllSubjects(con *gin.Context) {
 	con.JSON(http.StatusOK, sections)
 }
 
+//getSectionsBySubjectID uses the 'subjectid' parameter in the route to get the sections for that subject
+//by calling on 'GetSectionsBySubjectID' and sends them back as JSON data
 func getSectionsBySubjectID(con *gin.Context) {
 	subjectID, err := strconv.ParseInt(con.Param("subjectid"), 10, 64)
 	if err != nil {
@@ -52,6 +58,8 @@ func getSectionsBySubjectID(con *gin.Context) {
 	con.JSON(http.StatusOK, sections)
 }
 
+//updateSection uses the parameters 'subjectid', 'sectionnum', and 'labsectionnum' to identify the section
+//to be updated and updates the data base using the updated information sent to it as JSON data.
 func updateSection(con *gin.Context) {
 	subjectID, err := strconv.ParseInt(con.Param("subjectid"), 10, 64)
 	if err != nil {
@@ -146,6 +154,8 @@ func updateSection(con *gin.Context) {
 // 	con.JSON(http.StatusOK, gin.H{"message": "section seats updated"})
 // }
 
+//getSection uses the parameters 'subjectid', 'sectionnum', and 'labsectionnum' to identify the desired section
+//and calls on 'GetSection' to retrieve it and send it back as JSON data.
 func getSection(con *gin.Context) {
 	subjectID, err := strconv.ParseInt(con.Param("subjectid"), 10, 64)
 	if err != nil {
@@ -174,6 +184,8 @@ func getSection(con *gin.Context) {
 	con.JSON(http.StatusOK, section)
 }
 
+//deleteSection uses the parameters 'subjectid', 'sectionnum', and 'labsectionnum' to identify the section
+//and deletes it from the database by calling on 'DeleteSection'
 func deleteSection(con *gin.Context) {
 	subjectID, err := strconv.ParseInt(con.Param("subjectid"), 10, 64)
 	if err != nil {

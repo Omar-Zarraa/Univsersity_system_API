@@ -1,3 +1,4 @@
+//The routes package handles everything related to the server directly such as fetching and sending data
 package routes
 
 import (
@@ -5,6 +6,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+//RegisterRoutes is used to set the routes and request types for each command
 func RegisterRoutes(server *gin.Engine) {
 	admin := server.Group("/admin")
 	admin.Use(middlewares.AuthenticateAdmin)

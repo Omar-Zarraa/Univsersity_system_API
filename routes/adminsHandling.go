@@ -8,6 +8,8 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+//addAdmin recieves the JSON data for the admin struct and calls on the 'AddAdmin'
+//function to insert the data into the database.
 func addAdmin(con *gin.Context) {
 	var admin models.Admin
 
@@ -26,6 +28,7 @@ func addAdmin(con *gin.Context) {
 	con.JSON(http.StatusOK, gin.H{"message": "Admin added", "admin": admin})
 }
 
+//adminLogin verifies the admin login information and generates an authentication token which it sends back.
 func adminLogin(con *gin.Context) {
 	var admin models.Admin
 	err := con.ShouldBindJSON(&admin)

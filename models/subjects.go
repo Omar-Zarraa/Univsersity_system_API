@@ -4,6 +4,7 @@ import (
 	"github.com/Omar-Zarraa/Uni_enrollment_API/db"
 )
 
+//Subject is the main struct used to define the structure of the subject data.
 type Subject struct {
 	Id            int64  `binding:"required"`
 	Name          string `binding:"required"`
@@ -12,15 +13,18 @@ type Subject struct {
 	Credit        int64 `binding:"required"`
 }
 
+//Prereq is used to link a subject with its prerequisites.
 type Prereq struct {
 	SubjectID int64 `binding:"required"`
 	PrereqID  int64 `binding:"required"`
 }
 
+//SubjectIDList is used in the 'updatePrereqs' method.
 type SubjectIDList struct {
 	IDs []int64 `binding:"required"`
 }
 
+//GetSubjects uses two SELECT queries to fetch all the subject information in the data base and return it as a list.
 func GetSubjects() ([]Subject, error) {
 	subjectsQuery := "SELECT * FROM Subjects"
 	prereqsQuery := "SELECT * FROM prereqs WHERE subjectID = ?"
@@ -69,6 +73,7 @@ func GetSubjects() ([]Subject, error) {
 	return subjects, nil
 }
 
+//AddSubject uses two INSERT queries to insert the information of the Subject that called it into the data base.
 func (s *Subject) AddSubject() error {
 	subjectsQuery := `INSERT INTO subjects (id, name,acronym,credit)
 	VALUES (?,?,?,?)`
@@ -113,6 +118,7 @@ func (s *Subject) AddSubject() error {
 	return err
 }
 
+//GetSubjectByID uses two SELECT queries to fetch the subject specified by the 'id' parameter.
 func GetSubjectByID(id int64) (*Subject, error) {
 	subjectQuery := "SELECT * FROM subjects WHERE id = ?"
 	prereqsQuery := "SELECT prereqID FROM prereqs WHERE subjectID = ?"
@@ -150,6 +156,7 @@ func GetSubjectByID(id int64) (*Subject, error) {
 	return &subject, nil
 }
 
+//DeleteSubject uses two DELETE queries to delete the information of the Subject that called from the data base.
 func (su *Subject) DeleteSubject() error {
 	query := "DELETE FROM subjects WHERE id = ?"
 	prereqQuery := "DELETE FROM prereqs WHERE subjectID = ? OR prereqID = ?"
@@ -176,6 +183,7 @@ func (su *Subject) DeleteSubject() error {
 	return err
 }
 
+//UpdatePrereqs uses an INSERT query to add more prereqs, given by the 'prereqs' parameter, for the Subject that called it.
 func (su *Subject) UpdatePrereqs(prereqs []Subject) error {
 	query := "INSERT INTO prereqs (subjectID, prereqID) VALUES (?,?)"
 

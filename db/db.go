@@ -30,7 +30,7 @@ func InitDB() {
 	createTables()
 }
 
-// createTables initializes the three tables used; Users(ID, Email, Password), Events(ID, Name, Description, Location, Date, UserId), and Registrations(ID, EventId, UserId).
+// createTables initializes the tables used.
 func createTables() {
 	createSubjectsTable := `
 	CREATE TABLE IF NOT EXISTS subjects (
