@@ -4,7 +4,7 @@ package middlewares
 import (
 	"net/http"
 
-	"github.com/Omar-Zarraa/Uni_enrollment_API/utils"
+	"github.com/Omar-Zarraa/University_system_API/utils"
 	"github.com/gin-gonic/gin"
 )
 

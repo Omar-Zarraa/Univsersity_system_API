@@ -1,4 +1,4 @@
-module github.com/Omar-Zarraa/Uni_enrollment_API
+module github.com/Omar-Zarraa/University_system_API
 
 go 1.24.5
 

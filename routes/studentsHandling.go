@@ -4,12 +4,12 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/Omar-Zarraa/Uni_enrollment_API/models"
-	"github.com/Omar-Zarraa/Uni_enrollment_API/utils"
+	"github.com/Omar-Zarraa/University_system_API/models"
+	"github.com/Omar-Zarraa/University_system_API/utils"
 	"github.com/gin-gonic/gin"
 )
 
-//getStudents calls on 'GetStudents' to get all the student information in the data base and sends it back as JSON data.
+// getStudents calls on 'GetStudents' to get all the student information in the data base and sends it back as JSON data.
 func getStudents(con *gin.Context) {
 	students, err := models.GetStudents()
 	if err != nil {
@@ -20,9 +20,8 @@ func getStudents(con *gin.Context) {
 	con.JSON(http.StatusOK, students)
 }
 
-
-//addStudent uses the student information sent to it as JSON data and calls on 'AddStudent'
-//to add it to the data base.
+// addStudent uses the student information sent to it as JSON data and calls on 'AddStudent'
+// to add it to the data base.
 func addStudent(con *gin.Context) {
 	var student models.Student
 
@@ -41,7 +40,7 @@ func addStudent(con *gin.Context) {
 	con.JSON(http.StatusOK, gin.H{"message": "Student added", "student": student})
 }
 
-//getStudentByID uses the 'id' parameter to fetch the required student information and returns it as JSON data.
+// getStudentByID uses the 'id' parameter to fetch the required student information and returns it as JSON data.
 func getStudentByID(con *gin.Context) {
 	studentID, err := strconv.ParseInt(con.Param("id"), 10, 64)
 	if err != nil {
@@ -58,8 +57,8 @@ func getStudentByID(con *gin.Context) {
 	con.JSON(http.StatusOK, student)
 }
 
-//updateStudent uses the 'id' parameter to fetch the required student information and the JSON data sent 
-// to it to update the student's information 
+// updateStudent uses the 'id' parameter to fetch the required student information and the JSON data sent
+// to it to update the student's information
 func updateStudent(con *gin.Context) {
 	studentID, err := strconv.ParseInt(con.Param("id"), 10, 64)
 	if err != nil {
@@ -98,8 +97,8 @@ func updateStudent(con *gin.Context) {
 	con.JSON(http.StatusOK, gin.H{"messgae": "Student updated", "Student": updatedStudent})
 }
 
-//studentLogin verifies the student login information sent to it as JSON data and generates
-//an authentication token and sends it back.
+// studentLogin verifies the student login information sent to it as JSON data and generates
+// an authentication token and sends it back.
 func studentLogin(con *gin.Context) {
 	var student models.User
 
@@ -124,7 +123,7 @@ func studentLogin(con *gin.Context) {
 	con.JSON(http.StatusOK, gin.H{"message": "Login successful", "token": token})
 }
 
-//enrollStudent uses the parameters 'subjectid', 'sectionnum', and 'labsectionnum' to fetch the required section
+// enrollStudent uses the parameters 'subjectid', 'sectionnum', and 'labsectionnum' to fetch the required section
 // and uses the student authentication token to fetch the student and enrolls the student in that section.
 func enrollStudent(con *gin.Context) {
 	subjectID, err := strconv.ParseInt(con.Param("subjectid"), 10, 64)
@@ -168,8 +167,8 @@ func enrollStudent(con *gin.Context) {
 	con.JSON(http.StatusOK, gin.H{"message": "Enrolled"})
 }
 
-//getEnrolledSections uses the student authentication token to fetch the student and calls on 'GetEnrolledSections'
-//to get all the sections the student is enrolled in.
+// getEnrolledSections uses the student authentication token to fetch the student and calls on 'GetEnrolledSections'
+// to get all the sections the student is enrolled in.
 func getEnrolledSections(con *gin.Context) {
 	studentid := con.GetInt64("studentID")
 	student, err := models.GetStudentByID(studentid)
@@ -187,7 +186,7 @@ func getEnrolledSections(con *gin.Context) {
 	con.JSON(http.StatusOK, sections)
 }
 
-//withdraw uses the parameters 'subjectid', 'sectionnum', and 'labsectionnum' to fetch the required section
+// withdraw uses the parameters 'subjectid', 'sectionnum', and 'labsectionnum' to fetch the required section
 // and uses the student authentication token to fetch the student and removes them from that section.
 func withdraw(con *gin.Context) {
 	subjectID, err := strconv.ParseInt(con.Param("subjectid"), 10, 64)
@@ -231,8 +230,8 @@ func withdraw(con *gin.Context) {
 	con.JSON(http.StatusOK, gin.H{"message": "Withrdrew"})
 }
 
-//saveSecions uses the authorization token to fetch the student and save the sections they enrolled in,
-//effectively creating the marks table for each of the subjects they enrolled in.
+// saveSecions uses the authorization token to fetch the student and save the sections they enrolled in,
+// effectively creating the marks table for each of the subjects they enrolled in.
 func saveSections(con *gin.Context) {
 	studentid := con.GetInt64("studentID")
 	student, err := models.GetStudentByID(studentid)
@@ -267,8 +266,8 @@ func saveSections(con *gin.Context) {
 	con.JSON(http.StatusOK, gin.H{"message": "Sections saved"})
 }
 
-//getMarks uses the authorization token to fetch the student and uses 'GetAllMarks' to get all their marks information
-//and returns it as JSON data.
+// getMarks uses the authorization token to fetch the student and uses 'GetAllMarks' to get all their marks information
+// and returns it as JSON data.
 func getMarks(con *gin.Context) {
 	studentid := con.GetInt64("studentID")
 	student, err := models.GetStudentByID(studentid)
@@ -286,7 +285,7 @@ func getMarks(con *gin.Context) {
 	con.JSON(http.StatusOK, marks)
 }
 
-//updateMarks uses the parameters 'subjectid' and 'studentid' to fetch the required marks information and calls on
+// updateMarks uses the parameters 'subjectid' and 'studentid' to fetch the required marks information and calls on
 // 'UpdateSubjectMarks' to update the data base with the JSON data sent to it.
 func updateMarks(con *gin.Context) {
 	subjectID, err := strconv.ParseInt(con.Param("subjectid"), 10, 64)
@@ -339,7 +338,7 @@ func updateMarks(con *gin.Context) {
 	con.JSON(http.StatusOK, gin.H{"message": "Marks updated"})
 }
 
-//dropSubject uses the parameters 'subjectid' and 'studentid' to fetch the required marks information and deletes
+// dropSubject uses the parameters 'subjectid' and 'studentid' to fetch the required marks information and deletes
 // it from the data base.
 func dropSubject(con *gin.Context) {
 	studentid := con.GetInt64("studentID")
