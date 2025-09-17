@@ -1,6 +1,30 @@
-# Routes
+# Univeristy system API
 
-## Server routes:
+This is an API project for a university system for students and enrollment. It covers data handling in data base using the [Sqlite3](https://pkg.go.dev/github.com/mattn/go-sqlite3) package and handles web requests using the [Gin web framework](https://gin-gonic.com/). It handles data for students, subjects, sections, and admins including inserting, retrieving, deleting, and updating said data.
+
+## Table of contents
+
+- [Goals](#goals)
+- [Routes](#routes)
+	- [Server routes](#server-routes)
+	- [Admin routes](#admin-routes)
+	- [Student routes](#student-routes)
+- [Data structure](#data-structure)
+	- [Student](#student)
+	- [Subject](#subject)
+	- [Admin](#admin)
+- [Examples](#examples)
+	- [Adding a subject](#adding-a-subject)
+	- [Getting the marks of student](#getting-the-marks-of-a-student)
+- [What I learned](#what-i-learned)
+
+## Goals
+
+This project is the first Go project I have done completely on my own. My main goal with it was to try my hand at creating an API on my own and to learn what more I need to learn about APIs in order to be able to make APIs I am proud of. I also wanted to learn more abt Go itself by creating a more challenging to project so I could use the language's functionalities more.
+
+## Routes
+
+### Server routes:
 
 These routes require no authentication and can be requested by anyone on the server or the server itself:
 
@@ -13,7 +37,7 @@ These routes require no authentication and can be requested by anyone on the ser
     - ***'/sections/:subjectid':*** returns the sections of the subject specified in the 'subjectid' parameter.
     - ***'/sections/:subjectid/:sectionnum/:labsectionnum':*** returns the section specified by the three parameters; 'subjectid','sectionnum', and 'labsectionnum'.
 
-## Admin routes:
+### Admin routes:
 
 These routes require an admin authentication token given when logged in as an admin. They all start with ***'/admin'***:
 
@@ -34,7 +58,7 @@ These routes require an admin authentication token given when logged in as an ad
     - ***'/subject/:subjectid'*** deletes the subject that's specified by the 'subjectid' parameter. Returns a status message.
     - ***'/:subjectid/:sectionnum/:labsectionnum':*** deletes the section that is specified by the parameters; 'subjectid', 'sectionnum' , and 'labsectionnum'. Returns a status message.
 
-## Student routes
+### Student routes
 
 These routes require a student authentication token given when logging in as a student. They all start with ***'/enroll'***:
 
@@ -49,11 +73,11 @@ These routes require a student authentication token given when logging in as a s
     - ***'/:subjectid/:sectionnum/:labsectionnum':*** withdraws the student from the section specified by the parameters; 'subjectid', 'sectionnum', and 'labsectionnum'. Returns a status message.
     - ***'/subject/:subjectid':*** drops the subject specified by the parameter 'subjectid' for the student. Returns a status message.
 
-# Data structure
+## Data structure
 
 These are the structs used for data handling, whether recieving or sending, they match the structure of the JSON data that should be sent to the routes and that will be sent back by the GET requests. Anything with `binding:"required"` must be in the JSON data sent, and anything without it can be discarded when sending the JSON data.
 
-## Student
+### Student
 ```GO
     type Student struct {
 	Id           int64  `binding:"required"`
@@ -91,7 +115,7 @@ These are the structs used for data handling, whether recieving or sending, they
     }
 ```
 
-## Subject
+### Subject
 
 ```go
     type Subject struct {
@@ -107,7 +131,7 @@ These are the structs used for data handling, whether recieving or sending, they
     }
 ```
 
-## Admin
+### Admin
 
 ```go
     type Admin struct {
@@ -116,21 +140,21 @@ These are the structs used for data handling, whether recieving or sending, they
     }
 ```
 
-# Examples
+## Examples
 
 Here are a couple examples of the code behind the routes:
 
-## Adding a subject
+### Adding a subject
 
-### Request
+#### Request
 
     POST
 
-### Route:
+#### Route:
 
     http://localhost:8080/admin/subjects
 
-### Code
+#### Code
 
 ```go
 // Retrieving the JSON data sent to the route
@@ -198,17 +222,17 @@ Here are a couple examples of the code behind the routes:
     }
 ```
 
-## Getting the marks of a student
+### Getting the marks of a student
 
-### Request
+#### Request
 
     GET
 
-### Route
+#### Route
 
     http://localhost:8080/enroll/marks
 
-### Code
+#### Code
 
 ```go
 // Handling the data sent by the request and making sure the student exists in the data base.
@@ -266,3 +290,11 @@ Here are a couple examples of the code behind the routes:
 	return marks, nil
     }
 ```
+
+## What I learned
+
+This project's structure is very similar to my [previous API project](https://github.com/Omar-Zarraa/Event-Management-Website-REST-API) I did at the end of [Maximilian Schwarzmuller's Go course](https://www.udemy.com/course/go-the-complete-guide) as I used what I learned from that project to build this one, but I also learned more about APIs from this project.
+
+- For certain functionalities I had to use more features of Go and the Gin framework which I had to learn about before using.
+- Backend architecture is very important and I must look more into it in the near future.
+- A database system does not have to be complicated if the data it is storing and the project it is being used for are not.
