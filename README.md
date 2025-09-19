@@ -52,11 +52,11 @@ These routes require an admin authentication token given when logged in as an ad
 - **PUT:**
     - ***'/students/:id':*** takes in new student information and updates the student's information whose ID is specified by the 'id' parameter. Returns a status message.
     - ***'/section/:subjectid/:sectionnum/:labsectionnum':*** takes in new section information and updates the section's information that is specified by the parameters 'subjectid', 'sectionnum', and 'labsectionnum'. Returns a status message.
-    - ***'/updatemarks/:studentid/:subjectid':*** takes in new marks information and updates the marks for the student who's specified by the 'studentid' parameter for the subject that's specified by the 'subjectid' parameter. Returns a status message.
+    - ***'/marks/:studentid/:subjectid':*** takes in new marks information and updates the marks for the student who's specified by the 'studentid' parameter for the subject that's specified by the 'subjectid' parameter. Returns a status message.
     - ***'/prereqs/:subjectid':*** takes in a list of subject IDs and adds these subjects as prerequisities for the subject that is specified by the 'subjectid' parameter. Returns a status message.
 - **DELETE:**
     - ***'/subject/:subjectid'*** deletes the subject that's specified by the 'subjectid' parameter. Returns a status message.
-    - ***'/:subjectid/:sectionnum/:labsectionnum':*** deletes the section that is specified by the parameters; 'subjectid', 'sectionnum' , and 'labsectionnum'. Returns a status message.
+    - ***'/section/:subjectid/:sectionnum/:labsectionnum':*** deletes the section that is specified by the parameters; 'subjectid', 'sectionnum' , and 'labsectionnum'. Returns a status message.
 
 ### Student routes
 
